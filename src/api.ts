@@ -1,4 +1,4 @@
-import { Asset, AssetStatus } from './types';
+import type { Asset, AssetStatus } from './types';
 
 const API_BASE = 'http://localhost:8080';
 
@@ -69,4 +69,46 @@ export async function deleteAsset(id: number): Promise<void> {
 
 export function getStreamUrl(id: number): string {
   return `${API_BASE}/api/assets/${id}/stream`;
+}
+
+// YouTube API
+
+export async function getYouTubeStatus(): Promise<{ connected: boolean }> {
+  const response = await fetch(`${API_BASE}/api/auth/youtube/status`);
+  if (!response.ok) {
+    throw new Error('Failed to get YouTube status');
+  }
+  return response.json();
+}
+
+export function getYouTubeAuthUrl(): string {
+  return `${API_BASE}/api/auth/youtube`;
+}
+
+export interface YouTubeUploadResponse {
+  youtube_id: string;
+  youtube_url: string;
+  youtube_studio_url: string;
+  asset: Asset;
+}
+
+export async function uploadToYouTube(
+  id: number,
+  title?: string,
+  description?: string
+): Promise<YouTubeUploadResponse> {
+  const response = await fetch(`${API_BASE}/api/assets/${id}/youtube`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ title, description }),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || 'Failed to upload to YouTube');
+  }
+
+  return response.json();
 }
