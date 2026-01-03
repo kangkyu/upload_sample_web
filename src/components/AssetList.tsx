@@ -21,6 +21,13 @@ const STATUS_LABELS: Record<AssetStatus, string> = {
   uploaded: 'Uploaded to YouTube',
 };
 
+const STATUS_COLORS: Record<AssetStatus, string> = {
+  pending: 'bg-yellow-400 text-gray-800',
+  approved: 'bg-green-600 text-white',
+  rejected: 'bg-red-600 text-white',
+  uploaded: 'bg-cyan-600 text-white',
+};
+
 export function AssetList() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,19 +52,23 @@ export function AssetList() {
   };
 
   return (
-    <div className="asset-list-page">
-      <div className="header">
-        <h1>Media Assets</h1>
-        <Link to="/upload" className="btn btn-primary">
+    <div className="w-full">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-gray-800">Media Assets</h1>
+        <Link
+          to="/upload"
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+        >
           Upload New
         </Link>
       </div>
 
-      <div className="filters">
-        <label>Filter by status:</label>
+      <div className="mb-4">
+        <label className="mr-2 text-gray-700">Filter by status:</label>
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as AssetStatus | '')}
+          className="px-3 py-2 border border-gray-300 rounded text-sm"
         >
           <option value="">All</option>
           <option value="pending">Pending Review</option>
@@ -67,37 +78,44 @@ export function AssetList() {
         </select>
       </div>
 
-      {loading && <p>Loading...</p>}
-      {error && <p className="error">{error}</p>}
+      {loading && <p className="text-gray-600">Loading...</p>}
+      {error && (
+        <p className="text-red-700 bg-red-100 px-4 py-3 rounded mb-4">{error}</p>
+      )}
 
       {!loading && assets.length === 0 && (
-        <p className="empty">No assets found</p>
+        <p className="text-center text-gray-500 py-8">No assets found</p>
       )}
 
       {!loading && assets.length > 0 && (
-        <table className="asset-table">
+        <table className="w-full border-collapse bg-white shadow-sm table-fixed">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Size</th>
-              <th>Status</th>
-              <th>Created</th>
-              <th>Actions</th>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200">Name</th>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-24">Size</th>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-44">Status</th>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-48">Created</th>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-24">Actions</th>
             </tr>
           </thead>
           <tbody>
             {assets.map((asset) => (
-              <tr key={asset.id}>
-                <td>{asset.name}</td>
-                <td>{formatSize(asset.size)}</td>
-                <td>
-                  <span className={`status status-${asset.status}`}>
+              <tr key={asset.id} className="hover:bg-gray-50">
+                <td className="px-4 py-3 border-b border-gray-100 truncate">{asset.name}</td>
+                <td className="px-4 py-3 border-b border-gray-100">{formatSize(asset.size)}</td>
+                <td className="px-4 py-3 border-b border-gray-100">
+                  <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[asset.status]}`}>
                     {STATUS_LABELS[asset.status]}
                   </span>
                 </td>
-                <td>{formatDate(asset.created_at)}</td>
-                <td>
-                  <Link to={`/review/${asset.id}`} className="btn btn-small">
+                <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600">
+                  {formatDate(asset.created_at)}
+                </td>
+                <td className="px-4 py-3 border-b border-gray-100">
+                  <Link
+                    to={`/review/${asset.id}`}
+                    className="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
+                  >
                     Review
                   </Link>
                 </td>

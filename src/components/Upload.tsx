@@ -49,22 +49,24 @@ export function Upload() {
   };
 
   return (
-    <div className="upload-page">
-      <h1>Upload Media</h1>
+    <div className="max-w-xl mx-auto">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">Upload Media</h1>
 
       <div
-        className={`drop-zone ${dragOver ? 'drag-over' : ''}`}
+        className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors bg-white ${
+          dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'
+        }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onClick={() => fileInputRef.current?.click()}
       >
         {uploading ? (
-          <p>Uploading...</p>
+          <p className="text-gray-600">Uploading...</p>
         ) : (
           <>
-            <p>Drag & drop a video or audio file here</p>
-            <p>or click to select</p>
+            <p className="text-gray-600 mb-2">Drag & drop a video or audio file here</p>
+            <p className="text-gray-500">or click to select</p>
           </>
         )}
         <input
@@ -72,13 +74,15 @@ export function Upload() {
           type="file"
           accept="video/*,audio/*"
           onChange={handleFileChange}
-          style={{ display: 'none' }}
+          className="hidden"
         />
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="text-red-700 bg-red-100 px-4 py-3 rounded mt-4">{error}</p>
+      )}
 
-      <p className="supported-formats">
+      <p className="mt-4 text-sm text-gray-500 text-center">
         Supported: MP4, MOV, AVI, MKV, WebM, MP3, WAV, AAC, FLAC, M4A
       </p>
     </div>

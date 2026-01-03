@@ -2,12 +2,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AssetList } from './components/AssetList';
 import { Upload } from './components/Upload';
 import { Review } from './components/Review';
-import './App.css';
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="app">
+      <div className="max-w-6xl mx-auto p-8 bg-gray-100 min-h-screen">
         <Routes>
           <Route path="/" element={<AssetList />} />
           <Route path="/upload" element={<Upload />} />

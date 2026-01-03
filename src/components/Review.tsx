@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import type { Asset } from '../types';
+import type { Asset, AssetStatus } from '../types';
 import {
   getAsset,
   updateAssetStatus,
@@ -17,6 +17,13 @@ function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   return (bytes / (1024 * 1024 * 1024)).toFixed(1) + ' GB';
 }
+
+const STATUS_COLORS: Record<AssetStatus, string> = {
+  pending: 'bg-yellow-400 text-gray-800',
+  approved: 'bg-green-600 text-white',
+  rejected: 'bg-red-600 text-white',
+  uploaded: 'bg-cyan-600 text-white',
+};
 
 export function Review() {
   const { id } = useParams<{ id: string }>();
@@ -115,14 +122,23 @@ export function Review() {
   };
 
   if (loading) {
-    return <div className="review-page"><p>Loading...</p></div>;
+    return (
+      <div className="max-w-3xl mx-auto">
+        <p className="text-gray-600">Loading...</p>
+      </div>
+    );
   }
 
   if (error || !asset) {
     return (
-      <div className="review-page">
-        <p className="error">{error || 'Asset not found'}</p>
-        <button onClick={() => navigate('/')} className="btn">
+      <div className="max-w-3xl mx-auto">
+        <p className="text-red-700 bg-red-100 px-4 py-3 rounded mb-4">
+          {error || 'Asset not found'}
+        </p>
+        <button
+          onClick={() => navigate('/')}
+          className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+        >
           Back to List
         </button>
       </div>
@@ -133,52 +149,77 @@ export function Review() {
   const isAudio = asset.mime_type.startsWith('audio/');
 
   return (
-    <div className="review-page">
-      <button onClick={() => navigate('/')} className="btn btn-back">
+    <div className="max-w-3xl mx-auto">
+      <button
+        onClick={() => navigate('/')}
+        className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors mb-4"
+      >
         &larr; Back to List
       </button>
 
-      <h1>{asset.name}</h1>
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">{asset.name}</h1>
 
-      <div className="media-player">
+      <div className="bg-black rounded-lg overflow-hidden mb-6">
         {isVideo && (
-          <video controls width="100%">
+          <video controls className="w-full block">
             <source src={getStreamUrl(asset.id)} type={asset.mime_type} />
             Your browser does not support video playback.
           </video>
         )}
         {isAudio && (
-          <audio controls style={{ width: '100%' }}>
+          <audio controls className="w-full block">
             <source src={getStreamUrl(asset.id)} type={asset.mime_type} />
             Your browser does not support audio playback.
           </audio>
         )}
       </div>
 
-      <div className="asset-details">
-        <p><strong>Size:</strong> {formatSize(asset.size)}</p>
-        <p><strong>Type:</strong> {asset.mime_type}</p>
-        <p>
-          <strong>Status:</strong>{' '}
-          <span className={`status status-${asset.status}`}>{asset.status}</span>
+      <div className="bg-white p-6 rounded-lg shadow-sm mb-6">
+        <p className="my-2">
+          <span className="font-semibold">Size:</span> {formatSize(asset.size)}
         </p>
-        <p><strong>Created:</strong> {new Date(asset.created_at).toLocaleString()}</p>
-        <p><strong>Updated:</strong> {new Date(asset.updated_at).toLocaleString()}</p>
+        <p className="my-2">
+          <span className="font-semibold">Type:</span> {asset.mime_type}
+        </p>
+        <p className="my-2">
+          <span className="font-semibold">Status:</span>{' '}
+          <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[asset.status]}`}>
+            {asset.status}
+          </span>
+        </p>
+        <p className="my-2">
+          <span className="font-semibold">Created:</span> {new Date(asset.created_at).toLocaleString()}
+        </p>
+        <p className="my-2">
+          <span className="font-semibold">Updated:</span> {new Date(asset.updated_at).toLocaleString()}
+        </p>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="text-red-700 bg-red-100 px-4 py-3 rounded mb-4">{error}</p>
+      )}
 
       {youtubeUrl && (
-        <div className="success">
-          <p>
+        <div className="text-green-800 bg-green-100 px-4 py-3 rounded mb-4">
+          <p className="my-1">
             Uploaded to YouTube:{' '}
-            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              href={youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline"
+            >
               View Video
             </a>
           </p>
           {youtubeStudioUrl && (
-            <p>
-              <a href={youtubeStudioUrl} target="_blank" rel="noopener noreferrer">
+            <p className="my-1">
+              <a
+                href={youtubeStudioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium underline"
+              >
                 Edit in YouTube Studio
               </a>
             </p>
@@ -186,20 +227,20 @@ export function Review() {
         </div>
       )}
 
-      <div className="review-actions">
+      <div className="flex gap-2 flex-wrap">
         {asset.status === 'pending' && (
           <>
             <button
               onClick={handleApprove}
               disabled={updating}
-              className="btn btn-approve"
+              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {updating ? 'Updating...' : 'Approve'}
             </button>
             <button
               onClick={handleReject}
               disabled={updating}
-              className="btn btn-reject"
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {updating ? 'Updating...' : 'Reject'}
             </button>
@@ -211,12 +252,15 @@ export function Review() {
             <button
               onClick={handleYouTubeUpload}
               disabled={uploading}
-              className="btn btn-youtube"
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {uploading ? 'Uploading...' : 'Upload to YouTube'}
             </button>
           ) : (
-            <a href={getYouTubeAuthUrl()} className="btn btn-youtube">
+            <a
+              href={getYouTubeAuthUrl()}
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors inline-block"
+            >
               Connect YouTube
             </a>
           )
@@ -225,7 +269,7 @@ export function Review() {
         <button
           onClick={handleDelete}
           disabled={updating || uploading}
-          className="btn btn-delete"
+          className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           Delete
         </button>
