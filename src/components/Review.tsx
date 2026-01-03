@@ -33,8 +33,6 @@ export function Review() {
   const [error, setError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
-  const [youtubeUrl, setYoutubeUrl] = useState<string | null>(null);
-  const [youtubeStudioUrl, setYoutubeStudioUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
@@ -111,8 +109,6 @@ export function Review() {
     setError(null);
     try {
       const result = await uploadToYouTube(asset.id);
-      setYoutubeUrl(result.youtube_url);
-      setYoutubeStudioUrl(result.youtube_studio_url);
       setAsset(result.asset);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload to YouTube');
@@ -199,31 +195,28 @@ export function Review() {
         <p className="text-red-700 bg-red-100 px-4 py-3 rounded mb-4">{error}</p>
       )}
 
-      {youtubeUrl && (
+      {asset.youtube_id && (
         <div className="text-green-800 bg-green-100 px-4 py-3 rounded mb-4">
           <p className="my-1">
-            Uploaded to YouTube:{' '}
             <a
-              href={youtubeUrl}
+              href={`https://www.youtube.com/watch?v=${asset.youtube_id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium underline"
             >
-              View Video
+              View on YouTube
             </a>
           </p>
-          {youtubeStudioUrl && (
-            <p className="my-1">
-              <a
-                href={youtubeStudioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline"
-              >
-                Edit in YouTube Studio
-              </a>
-            </p>
-          )}
+          <p className="my-1">
+            <a
+              href={`https://studio.youtube.com/video/${asset.youtube_id}/edit`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline"
+            >
+              Edit in YouTube Studio
+            </a>
+          </p>
         </div>
       )}
 

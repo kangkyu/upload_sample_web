@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AssetList } from './components/AssetList';
 import { Upload } from './components/Upload';
 import { Review } from './components/Review';
+import { Show } from './components/Show';
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
           <Route path="/" element={<AssetList />} />
           <Route path="/upload" element={<Upload />} />
           <Route path="/review/:id" element={<Review />} />
+          <Route path="/assets/:id" element={<Show />} />
         </Routes>
       </div>
     </BrowserRouter>

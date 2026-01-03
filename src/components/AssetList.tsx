@@ -112,12 +112,21 @@ export function AssetList() {
                   {formatDate(asset.created_at)}
                 </td>
                 <td className="px-4 py-3 border-b border-gray-100">
-                  <Link
-                    to={`/review/${asset.id}`}
-                    className="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-                  >
-                    Review
-                  </Link>
+                  {asset.status === 'pending' ? (
+                    <Link
+                      to={`/review/${asset.id}`}
+                      className="px-3 py-1 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600 transition-colors"
+                    >
+                      Review
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/assets/${asset.id}`}
+                      className="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
+                    >
+                      View
+                    </Link>
+                  )}
                 </td>
               </tr>
             ))}

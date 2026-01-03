@@ -86,9 +86,14 @@ export function getYouTubeAuthUrl(): string {
 }
 
 export interface YouTubeUploadResponse {
-  youtube_id: string;
-  youtube_url: string;
-  youtube_studio_url: string;
+  youtube_video: {
+    id: number;
+    asset_id: number;
+    youtube_id: string;
+    title: string;
+    privacy_status: string;
+    created_at: string;
+  };
   asset: Asset;
 }
 
