@@ -71,6 +71,10 @@ export function getStreamUrl(id: number): string {
   return `${API_BASE}/api/assets/${id}/stream`;
 }
 
+export function getThumbnailUrl(id: number): string {
+  return `${API_BASE}/api/assets/${id}/thumbnail`;
+}
+
 // YouTube API
 
 export async function getYouTubeStatus(): Promise<{ connected: boolean }> {

@@ -5,6 +5,7 @@ export interface Asset {
   mime_type: string;
   status: 'pending' | 'approved' | 'rejected' | 'uploaded';
   gcs_path: string;
+  thumbnail_path?: string;
   youtube_id?: string;
   created_at: string;
   updated_at: string;

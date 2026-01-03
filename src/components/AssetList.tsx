@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import type { Asset, AssetStatus } from '../types';
-import { listAssets } from '../api';
+import { listAssets, getThumbnailUrl } from '../api';
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return bytes + ' B';
@@ -33,10 +33,28 @@ export function AssetList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<AssetStatus | ''>('');
+  const [didRefreshForThumbs, setDidRefreshForThumbs] = useState(false);
 
   useEffect(() => {
     loadAssets();
+    setDidRefreshForThumbs(false);
   }, [filter]);
+
+  // Refresh once after 3 seconds if there are videos without thumbnails
+  useEffect(() => {
+    if (didRefreshForThumbs) return;
+    const hasVideoWithoutThumb = assets.some(
+      (a) => a.mime_type.startsWith('video/') && !a.thumbnail_path
+    );
+    if (!hasVideoWithoutThumb) return;
+
+    const timeout = setTimeout(() => {
+      setDidRefreshForThumbs(true);
+      loadAssets();
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, [assets, didRefreshForThumbs]);
 
   const loadAssets = async () => {
     setLoading(true);
@@ -91,6 +109,7 @@ export function AssetList() {
         <table className="w-full border-collapse bg-white shadow-sm table-fixed">
           <thead>
             <tr>
+              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-20"></th>
               <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200">Name</th>
               <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-24">Size</th>
               <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-44">Status</th>
@@ -101,6 +120,21 @@ export function AssetList() {
           <tbody>
             {assets.map((asset) => (
               <tr key={asset.id} className="hover:bg-gray-50">
+                <td className="px-4 py-3 border-b border-gray-100">
+                  <Link to={asset.status === 'pending' ? `/review/${asset.id}` : `/assets/${asset.id}`}>
+                    {asset.thumbnail_path ? (
+                      <img
+                        src={getThumbnailUrl(asset.id)}
+                        alt=""
+                        className="w-16 h-9 object-cover rounded hover:opacity-80 transition-opacity"
+                      />
+                    ) : (
+                      <div className="w-16 h-9 bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300 transition-colors">
+                        <span className="text-gray-400 text-xs">No thumb</span>
+                      </div>
+                    )}
+                  </Link>
+                </td>
                 <td className="px-4 py-3 border-b border-gray-100 truncate">{asset.name}</td>
                 <td className="px-4 py-3 border-b border-gray-100">{formatSize(asset.size)}</td>
                 <td className="px-4 py-3 border-b border-gray-100">
