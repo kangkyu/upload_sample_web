@@ -105,67 +105,39 @@ export function AssetList() {
         <p className="text-center text-gray-500 py-8">No assets found</p>
       )}
 
+      {/* Grid layout - responsive */}
       {!loading && assets.length > 0 && (
-        <table className="w-full border-collapse bg-white shadow-sm table-fixed">
-          <thead>
-            <tr>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-20"></th>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200">Name</th>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-24">Size</th>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-44">Status</th>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-48">Created</th>
-              <th className="px-4 py-3 text-left bg-gray-50 font-semibold border-b border-gray-200 w-24">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {assets.map((asset) => (
-              <tr key={asset.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 border-b border-gray-100">
-                  <Link to={asset.status === 'pending' ? `/review/${asset.id}` : `/assets/${asset.id}`}>
-                    {asset.thumbnail_path ? (
-                      <img
-                        src={getThumbnailUrl(asset.id)}
-                        alt=""
-                        className="w-16 h-9 object-cover rounded hover:opacity-80 transition-opacity"
-                      />
-                    ) : (
-                      <div className="w-16 h-9 bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300 transition-colors">
-                        <span className="text-gray-400 text-xs">No thumb</span>
-                      </div>
-                    )}
-                  </Link>
-                </td>
-                <td className="px-4 py-3 border-b border-gray-100 truncate">{asset.name}</td>
-                <td className="px-4 py-3 border-b border-gray-100">{formatSize(asset.size)}</td>
-                <td className="px-4 py-3 border-b border-gray-100">
-                  <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[asset.status]}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {assets.map((asset) => (
+            <Link
+              key={asset.id}
+              to={asset.status === 'pending' ? `/review/${asset.id}` : `/assets/${asset.id}`}
+              className="block bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+            >
+              {asset.thumbnail_path ? (
+                <img
+                  src={getThumbnailUrl(asset.id)}
+                  alt=""
+                  className="w-full h-32 object-cover"
+                />
+              ) : (
+                <div className="w-full h-32 bg-gray-200 flex items-center justify-center">
+                  <span className="text-gray-400">No thumbnail</span>
+                </div>
+              )}
+              <div className="p-3">
+                <p className="font-medium text-gray-800 truncate">{asset.name}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${STATUS_COLORS[asset.status]}`}>
                     {STATUS_LABELS[asset.status]}
                   </span>
-                </td>
-                <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600">
-                  {formatDate(asset.created_at)}
-                </td>
-                <td className="px-4 py-3 border-b border-gray-100">
-                  {asset.status === 'pending' ? (
-                    <Link
-                      to={`/review/${asset.id}`}
-                      className="px-3 py-1 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600 transition-colors"
-                    >
-                      Review
-                    </Link>
-                  ) : (
-                    <Link
-                      to={`/assets/${asset.id}`}
-                      className="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-                    >
-                      View
-                    </Link>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  <span className="text-xs text-gray-500">{formatSize(asset.size)}</span>
+                </div>
+                <p className="text-xs text-gray-400 mt-1">{formatDate(asset.created_at)}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   );

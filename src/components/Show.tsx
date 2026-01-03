@@ -1,14 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { Asset, AssetStatus } from '../types';
 import {
   getAsset,
   deleteAsset,
   getStreamUrl,
+  getPreviewUrl,
   getYouTubeStatus,
   getYouTubeAuthUrl,
   uploadToYouTube,
 } from '../api';
+import { useAssetEvents } from '../hooks/useAssetEvents';
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return bytes + ' B';
@@ -33,6 +35,12 @@ export function Show() {
   const [deleting, setDeleting] = useState(false);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [uploading, setUploading] = useState(false);
+
+  const handleAssetUpdate = useCallback((updatedAsset: Asset) => {
+    setAsset(updatedAsset);
+  }, []);
+
+  useAssetEvents(asset?.id, handleAssetUpdate);
 
   useEffect(() => {
     if (id) {
@@ -130,8 +138,15 @@ export function Show() {
 
       <div className="bg-black rounded-lg overflow-hidden mb-6">
         {isVideo && (
-          <video controls className="w-full block">
-            <source src={getStreamUrl(asset.id)} type={asset.mime_type} />
+          <video
+            key={asset.preview_path ? 'preview' : 'stream'}
+            controls
+            className="w-full block"
+          >
+            <source
+              src={asset.preview_path ? getPreviewUrl(asset.id) : getStreamUrl(asset.id)}
+              type={asset.preview_path ? 'video/mp4' : asset.mime_type}
+            />
             Your browser does not support video playback.
           </video>
         )}

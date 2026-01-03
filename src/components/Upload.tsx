@@ -50,6 +50,13 @@ export function Upload() {
 
   return (
     <div className="max-w-xl mx-auto">
+      <button
+        onClick={() => navigate('/')}
+        className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors mb-4"
+      >
+        &larr; Back to List
+      </button>
+
       <h1 className="text-2xl font-bold text-gray-800 mb-6">Upload Media</h1>
 
       <div

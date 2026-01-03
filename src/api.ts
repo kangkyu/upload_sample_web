@@ -75,6 +75,10 @@ export function getThumbnailUrl(id: number): string {
   return `${API_BASE}/api/assets/${id}/thumbnail`;
 }
 
+export function getPreviewUrl(id: number): string {
+  return `${API_BASE}/api/assets/${id}/preview`;
+}
+
 // YouTube API
 
 export async function getYouTubeStatus(): Promise<{ connected: boolean }> {
@@ -120,4 +124,15 @@ export async function uploadToYouTube(
   }
 
   return response.json();
+}
+
+// SSE for real-time updates
+
+export interface AssetEvent {
+  type: 'asset_updated';
+  asset: Asset;
+}
+
+export function getEventsUrl(): string {
+  return `${API_BASE}/api/events`;
 }
